@@ -1,0 +1,2507 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Study Hub" />
+  <meta name="theme-color" content="#07080a" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <title>Study Hub — Smart Study Folder</title>
+  <style>
+    /* ===== Monochrome "Horizon" palette ===== */
+    :root {
+      --bg: #07080a;
+      --bg-grad: radial-gradient(ellipse 90% 55% at 50% -5%, #26282d 0%, #131417 38%, #08090b 70%, #050506 100%);
+      --arc-line: rgba(255, 255, 255, 0.6);
+      --arc-glow: rgba(255, 255, 255, 0.11);
+      --arc-fill: radial-gradient(ellipse 60% 45% at 50% 0%, #131417 0%, #0a0b0d 55%, #060607 100%);
+      --sidebar: rgba(9, 10, 12, 0.5);
+      --card: #0e0f12;
+      --card-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.008) 100%);
+      --card-hover: #17181c;
+      --row-bg: rgba(255, 255, 255, 0.018);
+      --input-bg: rgba(255, 255, 255, 0.025);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #f2f3f5;
+      --muted: #8a8f99;
+      --hi: #ffffff;
+      --on-hi: #0a0b0d;
+      --glow: 0 0 0 1px rgba(255, 255, 255, 0.85), 0 0 26px rgba(255, 255, 255, 0.10);
+      --glow-soft: 0 0 18px rgba(255, 255, 255, 0.08);
+      --primary: #ffffff;
+      --primary-hover: #e9e9ea;
+      --danger: #ffffff;
+      --danger-soft: rgba(255, 255, 255, 0.06);
+      --warning: #c6c9cf;
+      --warning-soft: rgba(255, 255, 255, 0.035);
+      --success: #7d828c;
+      --success-soft: rgba(255, 255, 255, 0.02);
+      --info: #a3a7ae;
+      --info-soft: rgba(255, 255, 255, 0.04);
+      --radius: 16px;
+      --font: 'Inter', 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', 'Cascadia Mono', 'Cascadia Code', Consolas, monospace;
+    }
+    [data-theme="light"] {
+      --bg: #f5f5f6;
+      --bg-grad: radial-gradient(ellipse 90% 55% at 50% -5%, #ffffff 0%, #f3f3f4 45%, #e9e9eb 100%);
+      --arc-line: rgba(0, 0, 0, 0.22);
+      --arc-glow: rgba(0, 0, 0, 0.05);
+      --arc-fill: radial-gradient(ellipse 60% 45% at 50% 0%, #fafafa 0%, #f1f1f2 60%, #ebebed 100%);
+      --sidebar: rgba(255, 255, 255, 0.6);
+      --card: #ffffff;
+      --card-grad: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.012) 100%);
+      --card-hover: #f0f0f2;
+      --row-bg: rgba(0, 0, 0, 0.018);
+      --input-bg: #ffffff;
+      --border: rgba(0, 0, 0, 0.09);
+      --border-strong: rgba(0, 0, 0, 0.25);
+      --text: #0d0e10;
+      --muted: #6b6f77;
+      --hi: #0a0b0d;
+      --on-hi: #ffffff;
+      --glow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 6px 22px rgba(0, 0, 0, 0.08);
+      --glow-soft: 0 4px 14px rgba(0, 0, 0, 0.06);
+      --primary: #0a0b0d;
+      --primary-hover: #26282c;
+      --danger: #0a0b0d;
+      --danger-soft: rgba(0, 0, 0, 0.05);
+      --warning: #3c3f45;
+      --warning-soft: rgba(0, 0, 0, 0.03);
+      --success: #8a8e96;
+      --success-soft: rgba(0, 0, 0, 0.02);
+      --info: #55585f;
+      --info-soft: rgba(0, 0, 0, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 235px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #fff;
+      font-size: 16px;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 4px;
+      text-align: left;
+      transition: 0.15s;
+    }
+    .nav-btn:hover { background: var(--card-hover); color: var(--text); }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+    .pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .pill-danger { background: var(--danger); color: #fff; }
+    .pill-warn { background: var(--warning); color: #111; }
+    .pill-ok { background: var(--success); color: #fff; }
+    .pill-info { background: var(--info); color: #fff; }
+    .pill-muted { background: var(--card-hover); color: var(--muted); border: 1px solid var(--border); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Main Layout */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+    .topbar {
+      height: 56px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--sidebar);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .view { display: none; max-width: 1240px; margin: 0 auto; }
+    .view.active { display: block; }
+
+    /* Cards & Grids */
+    .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+    .col-4 { grid-column: span 4; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-7 { grid-column: span 7; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+    @media (max-width: 960px) {
+      .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; }
+      .sidebar { width: 190px; }
+    }
+    /* iPhone 15 / Mobile Responsive Layout */
+    .mobile-dock { display: none; }
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { display: none; }
+      .topbar { padding: 0 14px; padding-top: env(safe-area-inset-top); height: calc(54px + env(safe-area-inset-top)); }
+      #today-date-label, #pomo-time { display: none; }
+      .content { padding: 14px 12px calc(84px + env(safe-area-inset-bottom)); }
+      .notes-layout { grid-template-columns: 1fr; }
+      .doc-page { padding: 20px 16px; min-height: 360px; }
+      .doc-title-input { font-size: 22px; }
+      .cal-cell { min-height: 54px; padding: 4px; }
+      .mobile-dock {
+        display: flex;
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        z-index: 50;
+        background: rgba(12, 13, 18, 0.88);
+        backdrop-filter: blur(22px) saturate(150%);
+        -webkit-backdrop-filter: blur(22px) saturate(150%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 18px;
+        padding: 6px;
+        justify-content: space-around;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 32px rgba(0, 0, 0, 0.65);
+      }
+      .mobile-dock button {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 7px 8px;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .mobile-dock button.active {
+        background: var(--hi);
+        color: var(--on-hi);
+      }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .stat-num { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+
+    /* Buttons & Inputs */
+    .btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-hover);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn-primary { background: var(--primary); border-color: transparent; color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    input, select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { outline: 1px solid var(--primary); border-color: var(--primary); }
+
+    /* List items */
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .item-row.urgent { border-left: 4px solid var(--danger); background: var(--danger-soft); }
+    .item-row.warn { border-left: 4px solid var(--warning); background: var(--warning-soft); }
+    .item-row.ok { border-left: 4px solid var(--success); }
+
+    /* Grade badges */
+    .grade-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin: 3px 4px 3px 0;
+    }
+    .g-1 { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .g-2 { background: var(--warning-soft); border-color: var(--warning); color: var(--warning); }
+    .g-3 { background: var(--info-soft); border-color: var(--info); color: var(--info); }
+    .g-4, .g-5 { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+
+    /* Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-head {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+    .cal-cell {
+      min-height: 82px;
+      padding: 6px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cal-cell:hover { border-color: var(--primary); }
+    .cal-cell.selected { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .cal-cell.today { background: var(--card-hover); }
+    .cal-cell.other-month { opacity: 0.4; }
+    .cal-day-num { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+    .cal-pill {
+      font-size: 10.5px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+    .src-easistent { background: var(--danger-soft); color: var(--danger); }
+    .src-moodle { background: var(--warning-soft); color: var(--warning); }
+    .src-study { background: var(--success-soft); color: var(--success); }
+    .src-google { background: var(--info-soft); color: var(--info); }
+
+    /* Notes & Modern Word-style Rich Editor */
+    .notes-layout { display: grid; grid-template-columns: 240px 1fr; gap: 14px; min-height: calc(100vh - 110px); }
+    .notes-layout.focus-mode { grid-template-columns: 1fr; }
+    .notes-layout.focus-mode .notes-sidebar { display: none; }
+    .doc-shell { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .doc-ribbon {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.015) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .rib-sep { width: 1px; height: 20px; background: rgba(255, 255, 255, 0.12); margin: 0 4px; }
+    .rib-btn {
+      padding: 5px 8px;
+      min-width: 30px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.14s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .rib-btn:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.18); }
+    .rib-btn.active { background: var(--hi); color: var(--on-hi); }
+    .doc-page-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 14px 40px;
+      border-radius: 14px;
+      background: rgba(6, 7, 10, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    [data-theme="light"] .doc-page-wrap { background: rgba(0, 0, 0, 0.03); border-color: rgba(0, 0, 0, 0.08); }
+    .doc-page {
+      max-width: 780px;
+      min-height: 540px;
+      margin: 0 auto;
+      padding: 42px 48px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.015) 35%, rgba(255, 255, 255, 0.005) 100%), rgba(14, 15, 20, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 18px 46px rgba(0, 0, 0, 0.5);
+    }
+    [data-theme="light"] .doc-page {
+      background: #ffffff;
+      border-color: rgba(0, 0, 0, 0.1);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.07);
+    }
+    .doc-title-input {
+      width: 100%;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--hi);
+      padding: 0 0 10px 0;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+      border-radius: 0 !important;
+    }
+    .doc-canvas {
+      min-height: 400px;
+      outline: none;
+      line-height: 1.75;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .doc-canvas:empty::before {
+      content: "Start writing your study notes... Use the toolbar above for headings, tables, checklists, callouts, or Q&A flashcards.";
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .doc-canvas h1 { font-size: 24px; font-weight: 700; margin: 18px 0 8px; letter-spacing: -0.02em; color: var(--hi); }
+    .doc-canvas h2 { font-size: 19px; font-weight: 700; margin: 16px 0 6px; color: var(--hi); }
+    .doc-canvas h3 { font-size: 16px; font-weight: 600; margin: 14px 0 5px; }
+    .doc-canvas blockquote {
+      margin: 12px 0;
+      padding: 10px 16px;
+      border-left: 3px solid var(--hi);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 0 10px 10px 0;
+      color: var(--muted);
+    }
+    .doc-canvas .study-callout {
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .doc-canvas .qa-block {
+      margin: 14px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.045);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .doc-canvas pre {
+      background: rgba(5, 6, 9, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 13px;
+      overflow-x: auto;
+    }
+    .doc-canvas table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 13.5px;
+    }
+    .doc-canvas th, .doc-canvas td {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .doc-canvas th { background: rgba(255, 255, 255, 0.07); font-family: var(--mono); font-size: 12px; }
+    .doc-canvas mark { background: rgba(255, 255, 255, 0.22); color: #ffffff; padding: 1px 5px; border-radius: 4px; }
+    [data-theme="light"] .doc-canvas mark { background: #e5e7eb; color: #000; }
+    .doc-canvas img { max-width: 100%; border-radius: 10px; margin: 10px 0; border: 1px solid rgba(255, 255, 255, 0.12); }
+    .doc-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 2px 4px;
+    }
+    @media print {
+      .sidebar, .topbar, .notes-sidebar, .doc-ribbon, .doc-statusbar, .card-header { display: none !important; }
+      body, .doc-page-wrap, .doc-page { background: #fff !important; color: #000 !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+    .note-item {
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 5px;
+      border: 1px solid transparent;
+    }
+    .note-item:hover { background: var(--card-hover); }
+    .note-item.active { background: var(--card-hover); border-color: var(--primary); }
+    .md-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 16px;
+      min-height: 360px;
+      line-height: 1.6;
+    }
+    .md-preview h1, .md-preview h2, .md-preview h3 { margin-top: 10px; margin-bottom: 6px; }
+    .md-preview code { background: var(--card-hover); padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; }
+
+    .flashcard {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    .flashcard:hover { border-color: var(--primary); }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+
+    /* ===== Monochrome "Horizon" glossy glass overrides (colors, background & graphics) ===== */
+    body {
+      background:
+        radial-gradient(ellipse 75% 42% at 50% -10%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 36%, transparent 72%),
+        radial-gradient(circle at 18% 85%, rgba(255, 255, 255, 0.045) 0%, transparent 42%),
+        radial-gradient(circle at 86% 78%, rgba(255, 255, 255, 0.035) 0%, transparent 45%),
+        var(--bg-grad);
+      position: relative;
+      letter-spacing: -0.005em;
+    }
+    [data-theme="light"] body {
+      background:
+        radial-gradient(ellipse 75% 42% at 50% -10%, rgba(255, 255, 255, 0.95) 0%, rgba(235, 237, 242, 0.65) 45%, transparent 75%),
+        var(--bg-grad);
+    }
+    /* Subtle precision dot-grid + atmospheric horizon bloom */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 85% 65% at 50% 18%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 88%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 18%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 88%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    [data-theme="light"] body::after {
+      background-image: radial-gradient(rgba(0, 0, 0, 0.07) 1px, transparent 1px);
+    }
+    /* Glossy luminous curved horizon arc */
+    body::before {
+      content: "";
+      position: fixed;
+      left: -22vw;
+      width: 144vw;
+      top: 58px;
+      height: 780px;
+      border-radius: 50%;
+      border-top: 1.5px solid var(--arc-line);
+      background:
+        radial-gradient(ellipse 46% 18% at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.025) 45%, transparent 75%),
+        var(--arc-fill);
+      box-shadow:
+        0 -2px 14px rgba(255, 255, 255, 0.22),
+        0 -12px 54px var(--arc-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 22px 48px -20px var(--arc-glow);
+      pointer-events: none;
+      z-index: 0;
+    }
+    [data-theme="light"] body::before {
+      background:
+        radial-gradient(ellipse 46% 18% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, transparent 75%),
+        var(--arc-fill);
+      box-shadow: 0 -6px 26px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .sidebar, .main { position: relative; z-index: 1; }
+    .sidebar, .topbar {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.01) 100%), var(--sidebar);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border-color: var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .brand, .sidebar-footer { border-color: var(--border); }
+    .brand-icon {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.01) 100%), var(--card);
+      border: 1px solid var(--border-strong);
+      color: var(--hi);
+      font-family: var(--mono);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 16px rgba(0, 0, 0, 0.45), var(--glow-soft);
+    }
+    #page-title { letter-spacing: -0.02em; }
+
+    .nav-label { display: inline-flex; align-items: center; gap: 9px; }
+    .nav-ico { width: 15px; height: 15px; opacity: 0.72; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-btn.active .nav-ico, .nav-btn:hover .nav-ico { opacity: 1; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.045); color: var(--text); }
+    .nav-btn.active {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.01) 100%), var(--card);
+      color: var(--hi);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--glow);
+    }
+
+    /* Liquid-glass glossy cards */
+    .card {
+      position: relative;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 32%, rgba(255, 255, 255, 0.005) 100%),
+        rgba(13, 14, 18, 0.72);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: var(--radius);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+        0 14px 38px rgba(0, 0, 0, 0.48);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 18px 44px rgba(0, 0, 0, 0.56);
+    }
+    [data-theme="light"] .card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 247, 250, 0.84) 100%);
+      border-color: rgba(0, 0, 0, 0.09);
+      box-shadow: inset 0 1px 0 #ffffff, 0 10px 30px rgba(0, 0, 0, 0.06);
+    }
+    .card-title { font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.09em; }
+    .stat-num { font-family: var(--mono); font-weight: 600; letter-spacing: -0.02em; }
+    .cal-head, .cal-day-num, #pomo-time, #fc-counter, .pill { font-family: var(--mono); }
+
+    .btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border-color: rgba(255, 255, 255, 0.13);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .btn:hover { filter: none; border-color: var(--border-strong); background: rgba(255, 255, 255, 0.11); }
+    .btn-primary {
+      background: linear-gradient(180deg, #ffffff 0%, #e4e6eb 100%);
+      border-color: transparent;
+      color: var(--on-hi);
+      box-shadow: inset 0 1px 0 #ffffff, 0 4px 16px rgba(255, 255, 255, 0.18);
+    }
+    .btn-primary:hover { background: linear-gradient(180deg, #ffffff 0%, #d4d7de 100%); }
+    [data-theme="light"] .btn-primary {
+      background: linear-gradient(180deg, #1f2229 0%, #090a0d 100%);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+    .btn-danger { background: transparent; border-color: var(--border-strong); color: var(--muted); }
+    .btn-danger:hover { color: var(--hi); border-color: var(--hi); }
+
+    .pill-danger { background: var(--hi); color: var(--on-hi); box-shadow: 0 0 12px rgba(255, 255, 255, 0.2); }
+    .pill-warn { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
+    .pill-ok { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .pill-info { background: var(--card-hover); color: var(--text); border: 1px solid var(--border); }
+
+    input, select, textarea {
+      background: rgba(8, 9, 12, 0.55);
+      border-color: rgba(255, 255, 255, 0.11);
+      color: var(--text);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] input, [data-theme="light"] select, [data-theme="light"] textarea {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: rgba(0, 0, 0, 0.12);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    select option { background: var(--card); color: var(--text); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--hi); box-shadow: var(--glow-soft); }
+    input[type="checkbox"] { accent-color: var(--hi); }
+
+    .item-row {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.012) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      border-radius: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .item-row.urgent {
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.025) 60%, rgba(255, 255, 255, 0.01) 100%), rgba(16, 17, 22, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), var(--glow);
+    }
+    .item-row.warn { border: 1px solid var(--border-strong); background: rgba(255, 255, 255, 0.035); }
+    .item-row.ok { border: 1px solid var(--border); opacity: 0.5; }
+
+    .grade-chip { font-family: var(--mono); background: var(--row-bg); border-color: var(--border); }
+    .grade-chip span { font-family: var(--font); }
+    .g-1 { background: linear-gradient(180deg, #ffffff 0%, #dfe2e8 100%); color: var(--on-hi); border-color: var(--hi); box-shadow: 0 0 14px rgba(255, 255, 255, 0.25); }
+    .g-2 { background: rgba(255, 255, 255, 0.05); color: var(--hi); border-color: var(--hi); }
+    .g-3 { background: transparent; color: var(--text); border-color: var(--border-strong); }
+    .g-4, .g-5 { background: transparent; color: var(--muted); border-color: var(--border); }
+
+    .cal-cell { background: rgba(255, 255, 255, 0.02); border-color: rgba(255, 255, 255, 0.08); border-radius: 12px; transition: 0.15s; }
+    .cal-cell:hover { border-color: var(--border-strong); background: rgba(255, 255, 255, 0.05); }
+    .cal-cell.selected { border-color: var(--hi); background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--glow); }
+    .cal-cell.today { background: rgba(255, 255, 255, 0.055); border-color: var(--border-strong); }
+    .cal-pill { border: 1px solid transparent; border-radius: 5px; }
+    .src-easistent { background: var(--hi); color: var(--on-hi); }
+    .src-moodle { background: transparent; color: var(--hi); border-color: var(--hi); }
+    .src-ekm { background: rgba(255, 255, 255, 0.14); color: var(--hi); border-color: var(--border-strong); }
+    .src-study { background: var(--card-hover); color: var(--text); border-color: var(--border-strong); }
+    .src-google { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
+
+    .note-item {
+      padding: 11px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.01) 100%);
+      transition: 0.18s ease;
+    }
+    .note-item:hover { background: rgba(255, 255, 255, 0.07); border-color: var(--border-strong); }
+    .note-item.active {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.025) 60%, rgba(255, 255, 255, 0.008) 100%), rgba(16, 17, 22, 0.85);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), var(--glow);
+    }
+    .note-num { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .note-item.active .note-num { color: var(--hi); }
+
+    /* Glossy Horizon Notes Folder Explorer (preserves File Explorer structure) */
+    .exp-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      margin-bottom: 12px;
+    }
+    .exp-crumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .exp-crumb { cursor: pointer; padding: 3px 7px; border-radius: 6px; transition: 0.15s; }
+    .exp-crumb:hover { background: rgba(255, 255, 255, 0.08); color: var(--hi); }
+    .exp-crumb.current { color: var(--hi); font-weight: 600; }
+    .exp-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+    }
+    .exp-table th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .exp-row {
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+    .exp-row td {
+      padding: 11px 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.012) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13.5px;
+    }
+    .exp-row td:first-child { border-left: 1px solid rgba(255, 255, 255, 0.08); border-radius: 11px 0 0 11px; font-weight: 600; }
+    .exp-row td:last-child { border-right: 1px solid rgba(255, 255, 255, 0.08); border-radius: 0 11px 11px 0; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .exp-row:hover td {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.025) 100%);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .exp-row.selected td {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.08);
+    }
+    .exp-name-cell { display: flex; align-items: center; gap: 10px; }
+    .exp-folder-ico {
+      width: 22px; height: 22px; border-radius: 6px;
+      display: grid; place-items: center;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--hi);
+      flex-shrink: 0;
+    }
+    .md-preview { background: rgba(8, 9, 12, 0.62); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+    .md-preview code { background: var(--card-hover); font-family: var(--mono); }
+
+    .flashcard {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.018) 55%, rgba(255, 255, 255, 0.005) 100%), rgba(12, 13, 17, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 28px rgba(0, 0, 0, 0.4);
+      transition: 0.2s ease;
+    }
+    .flashcard:hover { border-color: var(--hi); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--glow); transform: translateY(-1px); }
+
+    .toast { background: var(--hi); color: var(--on-hi); box-shadow: var(--glow); }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">Study Hub</div>
+        <div class="brand-sub">Smart Desktop Folder</div>
+      </div>
+    </div>
+
+    <button class="nav-btn active" onclick="switchView('today')" id="nav-today">
+      <span class="nav-label"><svg class="nav-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Today Dashboard</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('easistent')" id="nav-easistent">
+      <span class="nav-label"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>eAsistent &amp; Retakes</span>
+      <span class="pill pill-danger" id="badge-retake">0</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('calendar')" id="nav-calendar">
+      <span class="nav-label"><svg class="nav-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendar</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('notes')" id="nav-notes">
+      <span class="nav-label"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Smart Notes</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('moodle')" id="nav-moodle">
+      <span class="nav-label"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Moodle &amp; Mail</span>
+      <span class="pill pill-warn" id="badge-moodle">0</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('settings')" id="nav-settings">
+      <span class="nav-label"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Connections</span>
+    </button>
+
+    <div class="sidebar-footer">
+      <button class="btn" id="nav-folder" style="display:flex; align-items:center; justify-content:center; gap:7px;" onclick="openNotesFolderView()">
+        <svg class="nav-ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Open Notes Folder
+      </button>
+      <div class="muted" id="sync-status" style="text-align:center;">Saved locally</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <strong id="page-title" style="font-size:15px;">Today Dashboard</strong>
+        <span class="muted" id="today-date-label"></span>
+      </div>
+      <div class="topbar-right">
+        <div class="row" style="background:var(--bg); border:1px solid var(--border); padding:4px 10px; border-radius:8px;">
+          <span id="pomo-time" style="font-family:Consolas,monospace; font-weight:700;">25:00</span>
+          <button class="btn btn-sm btn-primary" id="pomo-btn" onclick="togglePomo()">Focus</button>
+          <button class="btn btn-sm" onclick="resetPomo()">Reset</button>
+        </div>
+        <button class="btn btn-sm" onclick="toggleTheme()" id="theme-btn">Light</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ==================== TODAY DASHBOARD ==================== -->
+      <section id="view-today" class="view active">
+        <div class="grid-12">
+          <!-- Retake & Study Priority Banner -->
+          <div class="card col-7">
+            <div class="card-header">
+              <span class="card-title">What You Need to Retake &amp; Study (eAsistent)</span>
+              <button class="btn btn-sm" onclick="switchView('easistent')">Manage Grades</button>
+            </div>
+            <div id="today-retakes"></div>
+          </div>
+
+          <!-- Upcoming Calendar -->
+          <div class="card col-5">
+            <div class="card-header">
+              <span class="card-title">Upcoming Calendar</span>
+              <button class="btn btn-sm" onclick="switchView('calendar')">Full Calendar</button>
+            </div>
+            <div id="today-calendar"></div>
+          </div>
+
+          <!-- Moodle Deadlines -->
+          <div class="card col-6">
+            <div class="card-header">
+              <span class="card-title">Moodle Deadlines</span>
+              <button class="btn btn-sm" onclick="switchView('moodle')">All Tasks</button>
+            </div>
+            <div id="today-moodle"></div>
+          </div>
+
+          <!-- Quick Flashcard Drill -->
+          <div class="card col-6">
+            <div class="card-header">
+              <span class="card-title">Active Recall — Priority Retake Deck</span>
+              <span class="muted" id="fc-counter">1 / 1</span>
+            </div>
+            <div class="flashcard" onclick="flipCard()">
+              <div class="muted" id="fc-side">QUESTION (click to flip)</div>
+              <div id="fc-text" style="font-size:15px; font-weight:600;"></div>
+              <div class="muted" id="fc-subj"></div>
+            </div>
+            <div class="row" style="justify-content:space-between; margin-top:10px;">
+              <button class="btn btn-sm" onclick="nextCard(-1)">Prev</button>
+              <div class="row">
+                <button class="btn btn-sm btn-primary" onclick="markCardMastered()">Got It</button>
+                <button class="btn btn-sm" onclick="nextCard(1)">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Important Mail -->
+          <div class="card col-12">
+            <div class="card-header">
+              <span class="card-title">Important Study Mail</span>
+              <button class="btn btn-sm" onclick="switchView('moodle')">Open Mail</button>
+            </div>
+            <div id="today-mail"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== EASISTENT & GRADES ==================== -->
+      <section id="view-easistent" class="view">
+        <div class="grid-12">
+          <div class="card col-4">
+            <div class="card-title">Overall Average (GPA)</div>
+            <div class="stat-num" id="stat-gpa">—</div>
+            <div class="muted">Across all eAsistent subjects</div>
+          </div>
+          <div class="card col-4">
+            <div class="card-title">Must Retake (Grade 1)</div>
+            <div class="stat-num" style="color:var(--danger);" id="stat-must-retake">0</div>
+            <div class="muted">Highest study priority</div>
+          </div>
+          <div class="card col-4">
+            <div class="card-title">Flagged to Improve</div>
+            <div class="stat-num" style="color:var(--warning);" id="stat-improve">0</div>
+            <div class="row" style="margin-top:4px;">
+              <span class="muted">Flag grades &le;</span>
+              <select id="retake-threshold" style="width:70px; padding:3px 6px;" onchange="updateThreshold(this.value)">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Study Priority Action Queue -->
+          <div class="card col-12">
+            <div class="card-header">
+              <span class="card-title">Smart Study Plan — What to Retake &amp; Study Next</span>
+            </div>
+            <div id="easistent-study-plan"></div>
+          </div>
+
+          <!-- Subject Grade Cards -->
+          <div class="card col-8">
+            <div class="card-header">
+              <span class="card-title">Subjects &amp; Grades (eAsistent)</span>
+              <button class="btn btn-sm btn-primary" onclick="addSubjectPrompt()">+ Add Subject</button>
+            </div>
+            <div id="subjects-list"></div>
+          </div>
+
+          <!-- Add Grade + Quick Paste Import -->
+          <div class="card col-4 stack">
+            <div class="card-title">Add / Update Grade</div>
+            <select id="new-grade-subj"></select>
+            <div class="row">
+              <select id="new-grade-val" style="width:90px;">
+                <option value="1">1 (Retake)</option>
+                <option value="2">2 (Low)</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+              <input id="new-grade-date" type="date" />
+            </div>
+            <input id="new-grade-topic" placeholder="Topic (e.g. Odvodi, Elektrika)" />
+            <input id="new-grade-type" placeholder="Type (Pisno / Ustno / Vaje)" value="Pisno" />
+            <button class="btn btn-primary" onclick="addGrade()">Add Grade</button>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:8px 0;" />
+            <div class="card-title">Quick Paste from eAsistent</div>
+            <div class="muted">Paste lines like <code>Matematika: 1, 3</code> or <code>Fizika 2 (Elektrika)</code>:</div>
+            <textarea id="easistent-paste" rows="4" placeholder="Matematika: 1 (Odvodi), 3&#10;Kemija: 2 (Kisline)"></textarea>
+            <button class="btn" onclick="importPastedGrades()">Import Pasted Grades</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CALENDAR ==================== -->
+      <section id="view-calendar" class="view">
+        <div class="grid-12">
+          <div class="card col-8">
+            <div class="card-header">
+              <div class="row">
+                <button class="btn btn-sm" onclick="shiftMonth(-1)">&larr;</button>
+                <strong id="cal-month-title" style="min-width:140px; text-align:center;"></strong>
+                <button class="btn btn-sm" onclick="shiftMonth(1)">&rarr;</button>
+                <button class="btn btn-sm" onclick="jumpToday()">Today</button>
+              </div>
+              <div class="row muted" style="font-size:11.5px;">
+                <span class="cal-pill src-easistent">eAsistent</span>
+                <span class="cal-pill src-moodle">Moodle</span>
+                <span class="cal-pill src-ekm">eKM</span>
+                <span class="cal-pill src-study">Study</span>
+              </div>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+
+          <div class="card col-4 stack">
+            <div class="card-header" style="margin-bottom:0;">
+              <span class="card-title" id="cal-selected-title">Selected Day</span>
+            </div>
+            <div id="cal-day-events"></div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:6px 0;" />
+            <div class="card-title">Add Calendar Event / Study Block</div>
+            <input id="ev-title" placeholder="Title (e.g. Study Matematika)" />
+            <div class="row">
+              <input id="ev-date" type="date" />
+              <input id="ev-time" placeholder="16:00" style="width:110px;" value="16:00" />
+            </div>
+            <div class="row">
+              <select id="ev-source">
+                <option value="study">Study Block</option>
+                <option value="easistent">eAsistent Exam / Retake</option>
+                <option value="moodle">Moodle Deadline</option>
+                <option value="google">Google Calendar</option>
+              </select>
+              <select id="ev-subject"></select>
+            </div>
+            <input id="ev-notes" placeholder="Notes / topics to cover..." />
+            <button class="btn btn-primary" onclick="addCalendarEvent()">Add to Calendar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== NOTES FOLDER (GLOSSY EXPLORER) ==================== -->
+      <section id="view-folder" class="view">
+        <div class="card">
+          <div class="exp-toolbar">
+            <div class="row">
+              <button class="btn btn-sm" onclick="folderUp()" title="Up one folder">&uarr; Up</button>
+              <div class="exp-crumbs" id="exp-crumbs"></div>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm btn-primary" onclick="createFolderPrompt()">+ New Folder</button>
+              <button class="btn btn-sm" onclick="newNoteInCurrentFolder()">+ New Note</button>
+              <button class="btn btn-sm" onclick="openRawFolder()">Windows Explorer</button>
+            </div>
+          </div>
+
+          <table class="exp-table">
+            <thead>
+              <tr>
+                <th style="width:46%;">Name</th>
+                <th style="width:22%;">Date modified</th>
+                <th style="width:18%;">Type</th>
+                <th style="width:14%;">Size</th>
+              </tr>
+            </thead>
+            <tbody id="exp-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== SMART NOTES (MODERN WORD EDITOR) ==================== -->
+      <section id="view-notes" class="view">
+        <div class="notes-layout" id="notes-layout">
+          <div class="card stack notes-sidebar" style="overflow-y:auto;">
+            <div class="card-header" style="margin-bottom:4px;">
+              <span class="card-title">Notes</span>
+              <button class="btn btn-sm btn-primary" onclick="newNotePrompt()">+ New</button>
+            </div>
+            <select id="notes-filter-subj" onchange="renderNotesList()"></select>
+            <div id="notes-list"></div>
+          </div>
+
+          <div class="card doc-shell">
+            <div class="card-header" style="margin-bottom:0;">
+              <div>
+                <strong id="active-note-title">New Document</strong>
+                <div class="muted" id="active-note-meta">Modern Rich Document • Stored locally in your Notes folder</div>
+              </div>
+              <div class="row">
+                <button class="btn btn-sm" onclick="toggleFocusMode()" id="focus-mode-btn">Focus View</button>
+                <button class="btn btn-sm" onclick="extractFlashcardsFromNote()">Extract Q/A Cards</button>
+                <button class="btn btn-sm" onclick="window.print()">Print / PDF</button>
+                <button class="btn btn-sm btn-primary" onclick="saveActiveNote()">Save</button>
+              </div>
+            </div>
+
+            <!-- Modern Word Ribbon -->
+            <div class="doc-ribbon">
+              <button class="rib-btn" onclick="docCmd('formatBlock','H1')" title="Heading 1">H1</button>
+              <button class="rib-btn" onclick="docCmd('formatBlock','H2')" title="Heading 2">H2</button>
+              <button class="rib-btn" onclick="docCmd('formatBlock','H3')" title="Heading 3">H3</button>
+              <button class="rib-btn" onclick="docCmd('formatBlock','P')" title="Normal Text">P</button>
+              <span class="rib-sep"></span>
+              <button class="rib-btn" onclick="docCmd('bold')" title="Bold (Ctrl+B)"><strong>B</strong></button>
+              <button class="rib-btn" onclick="docCmd('italic')" title="Italic (Ctrl+I)"><em>I</em></button>
+              <button class="rib-btn" onclick="docCmd('underline')" title="Underline (Ctrl+U)"><u>U</u></button>
+              <button class="rib-btn" onclick="docCmd('strikeThrough')" title="Strikethrough"><s>S</s></button>
+              <button class="rib-btn" onclick="insertHighlight()" title="Highlight">Mark</button>
+              <span class="rib-sep"></span>
+              <button class="rib-btn" onclick="docCmd('justifyLeft')" title="Align Left">Left</button>
+              <button class="rib-btn" onclick="docCmd('justifyCenter')" title="Align Center">Center</button>
+              <button class="rib-btn" onclick="docCmd('justifyRight')" title="Align Right">Right</button>
+              <span class="rib-sep"></span>
+              <button class="rib-btn" onclick="docCmd('insertUnorderedList')" title="Bullet List">&bull; List</button>
+              <button class="rib-btn" onclick="docCmd('insertOrderedList')" title="Numbered List">1. List</button>
+              <button class="rib-btn" onclick="insertChecklist()" title="Checklist">&check; Task</button>
+              <span class="rib-sep"></span>
+              <button class="rib-btn" onclick="insertCallout()" title="Study Callout Box">Callout</button>
+              <button class="rib-btn" onclick="insertTable()" title="Insert 3x3 Table">Table</button>
+              <button class="rib-btn" onclick="insertCodeBlock()" title="Code Block">&lt;/&gt;</button>
+              <button class="rib-btn" onclick="insertQABlock()" title="Insert Flashcard Q&A">Q&amp;A</button>
+              <button class="rib-btn" onclick="document.getElementById('doc-img-input').click()" title="Insert Image">Image</button>
+              <input type="file" id="doc-img-input" accept="image/*" style="display:none;" onchange="insertImageFile(this)" />
+              <span class="rib-sep"></span>
+              <button class="rib-btn" onclick="docCmd('undo')" title="Undo">&cularr;</button>
+              <button class="rib-btn" onclick="docCmd('redo')" title="Redo">&curarr;</button>
+            </div>
+
+            <!-- Centered Glossy Document Page -->
+            <div class="doc-page-wrap">
+              <div class="doc-page">
+                <input id="doc-title-input" class="doc-title-input" placeholder="Untitled Study Note" />
+                <div id="doc-canvas" class="doc-canvas" contenteditable="true" oninput="onDocInput()"></div>
+              </div>
+            </div>
+
+            <div class="doc-statusbar">
+              <span id="doc-wordcount">0 words • 0 min read</span>
+              <span id="doc-save-hint">Ctrl+S to save</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MOODLE & MAIL ==================== -->
+      <section id="view-moodle" class="view">
+        <div class="grid-12">
+          <div class="card col-7 stack">
+            <div class="card-header">
+              <span class="card-title">Moodle Assignments &amp; Deadlines</span>
+            </div>
+            <div id="moodle-list"></div>
+            <hr style="border:none; border-top:1px solid var(--border);" />
+            <div class="card-title">Add Moodle Task</div>
+            <div class="row">
+              <input id="m-title" placeholder="Assignment title" />
+              <select id="m-subj" style="width:160px;"></select>
+            </div>
+            <div class="row">
+              <input id="m-date" type="date" />
+              <button class="btn btn-primary" style="white-space:nowrap;" onclick="addMoodleTask()">+ Add Task</button>
+            </div>
+          </div>
+
+          <div class="card col-5 stack">
+            <div class="card-header">
+              <span class="card-title">Important Study Mail</span>
+            </div>
+            <div id="mail-list"></div>
+            <hr style="border:none; border-top:1px solid var(--border);" />
+            <div class="card-title">Pin Important Email</div>
+            <input id="mail-from" placeholder="From (e.g. Prof. Kovač)" />
+            <input id="mail-subj" placeholder="Subject" />
+            <input id="mail-snip" placeholder="Key detail / exam info..." />
+            <button class="btn btn-primary" onclick="addMailItem()">Save to Study Mail</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CONNECTIONS ==================== -->
+      <section id="view-settings" class="view">
+        <div class="grid-12">
+          <!-- eAsistent Live Sync -->
+          <div class="card col-6 stack">
+            <div class="card-title">Connect eAsistent (Live Sync)</div>
+            <div class="muted">Sign in with your eAsistent username &amp; password (tries both the mobile API and web portal). Passwords are never saved to disk.</div>
+            <input id="ea-user" placeholder="eAsistent username / email" />
+            <input id="ea-pass" type="password" placeholder="eAsistent password" />
+            <div class="row">
+              <button class="btn btn-primary" style="flex:1;" onclick="syncEasistent()">Sync eAsistent Grades &amp; Exams</button>
+              <button class="btn" onclick="window.open('https://www.easistent.com/', '_blank')">Open eAsistent Web</button>
+            </div>
+            <div class="muted" id="ea-sync-msg"></div>
+          </div>
+
+          <!-- Moodle Sync -->
+          <div class="card col-6 stack">
+            <div class="card-title">Connect Moodle (Vegova / Username &amp; Password)</div>
+            <div class="muted">Sign in with your Moodle username &amp; password to pull your courses and upcoming deadlines directly. Password is never saved to disk.</div>
+            <input id="set-moodle-url" placeholder="https://moodle2.vegova.si" value="https://moodle2.vegova.si" />
+            <input id="moodle-user" placeholder="Moodle username" />
+            <input id="moodle-pass" type="password" placeholder="Moodle password" />
+            <div class="row">
+              <button class="btn btn-primary" style="flex:1;" onclick="syncMoodleLogin()">Sync Moodle Courses &amp; Deadlines</button>
+              <button class="btn" onclick="window.open(document.getElementById('set-moodle-url').value || 'https://moodle2.vegova.si', '_blank')">Open Moodle</button>
+            </div>
+            <div class="muted" id="moodle-sync-msg"></div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
+            <div class="muted">Or paste your Moodle Calendar Export <strong>.ics</strong> URL:</div>
+            <div class="row">
+              <input id="set-moodle-ical" placeholder="https://moodle2.vegova.si/calendar/export_execute.php?..." />
+              <button class="btn" style="white-space:nowrap;" onclick="syncIcal('moodle')">Sync iCal</button>
+            </div>
+          </div>
+
+          <!-- eKM (Vegova Chamilo) Sync -->
+          <div class="card col-6 stack">
+            <div class="card-title">Connect eKM (Vegova Chamilo)</div>
+            <div class="muted">Sign in with your eKM username &amp; password to pull your eKM courses and personal agenda events. Password is never saved to disk.</div>
+            <input id="set-ekm-url" placeholder="https://ekm.vegova.si" value="https://ekm.vegova.si" />
+            <input id="ekm-user" placeholder="eKM username" />
+            <input id="ekm-pass" type="password" placeholder="eKM password" />
+            <div class="row">
+              <button class="btn btn-primary" style="flex:1;" onclick="syncEkm()">Sync eKM Courses &amp; Events</button>
+              <button class="btn" onclick="window.open(document.getElementById('set-ekm-url').value || 'https://ekm.vegova.si', '_blank')">Open eKM</button>
+            </div>
+            <div class="muted" id="ekm-sync-msg"></div>
+          </div>
+
+          <!-- Google Calendar Sync -->
+          <div class="card col-6 stack">
+            <div class="card-title">Connect Google Calendar (iCal Sync)</div>
+            <div class="muted">In Google Calendar → Settings → Integrate calendar → copy <strong>Secret address in iCal format</strong> and paste it here to pull all live Google Calendar events anytime.</div>
+            <input id="set-gcal-ical" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
+            <button class="btn btn-primary" onclick="syncIcal('google')">Sync Google Calendar</button>
+          </div>
+
+          <!-- iPhone 15 App Install & Private Transfer -->
+          <div class="card col-12 stack">
+            <div class="card-title">iPhone 15 Standalone &amp; Private Backup Transfer</div>
+            <div class="muted">Export your real eAsistent/Moodle data &amp; notes from your PC as a private <code>.json</code> file and import it on your iPhone 15 (nothing private is ever uploaded publicly).</div>
+            <div class="row" style="flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="exportBackupJson()">Export Backup (.json)</button>
+              <button class="btn" onclick="document.getElementById('import-backup-input').click()">Import Backup (.json)</button>
+              <input type="file" id="import-backup-input" accept=".json,application/json" style="display:none;" onchange="importBackupJson(this)" />
+              <input id="iphone-url" readonly value="https://matevoco.github.io/study-hub/" style="font-family:var(--mono); font-weight:600; flex:1; min-width:220px;" />
+              <button class="btn" style="white-space:nowrap;" onclick="copyIphoneUrl()">Copy URL</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="mobile-dock" id="mobile-dock">
+    <button onclick="switchView('today')" id="mnav-today" class="active">Today</button>
+    <button onclick="switchView('easistent')" id="mnav-easistent">Grades</button>
+    <button onclick="switchView('calendar')" id="mnav-calendar">Cal</button>
+    <button onclick="switchView('notes')" id="mnav-notes">Notes</button>
+    <button onclick="openNotesFolderView()" id="mnav-folder">Folder</button>
+    <button onclick="switchView('settings')" id="mnav-settings">Sync</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let STATE = null;
+    let NOTES = [];
+    let IS_STATIC = false;
+    let ACTIVE_NOTE = null;
+    let PREVIEW_MODE = false;
+    let CAL_YEAR = new Date().getFullYear();
+    let CAL_MONTH = new Date().getMonth();
+    let SELECTED_DATE = formatDate(new Date());
+    let FC_INDEX = 0;
+    let FC_FLIPPED = false;
+    let POMO_SEC = 25 * 60;
+    let POMO_TIMER = null;
+
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, opts);
+      return await res.json();
+    }
+
+    function getDefaultState() {
+      return {
+        settings: { appName: 'Study Hub', theme: 'dark', retakeThreshold: 2, mustRetakeGrade: 1, moodleUrl: 'https://moodle2.vegova.si', moodleToken: '', moodleIcalUrl: '', ekmUrl: 'https://ekm.vegova.si', googleCalendarIcalUrl: '', easistentUsername: '' },
+        subjects: [],
+        moodleTasks: [],
+        calendarEvents: [],
+        mails: [],
+        flashcards: []
+      };
+    }
+
+    function getLocalFs() {
+      try { return JSON.parse(localStorage.getItem('studyhub_local_fs') || '{"folders":[],"files":{}}'); }
+      catch { return { folders: [], files: {} }; }
+    }
+    function setLocalFs(fs) {
+      try { localStorage.setItem('studyhub_local_fs', JSON.stringify(fs)); } catch {}
+    }
+    function buildLocalNotesIndex() {
+      const fs = getLocalFs();
+      return Object.keys(fs.files || {}).map(key => {
+        const parts = key.split('/');
+        const file = parts.pop();
+        const subject = parts.join('/');
+        const meta = fs.files[key];
+        return { subject, file, title: file.replace(/\.(md|html)$/i, '').replace(/_/g, ' '), updated: meta.updated || formatDate(new Date()), size: (meta.content || '').length };
+      });
+    }
+
+    async function loadApp() {
+      const forceStatic = location.hostname.endsWith('github.io') || location.protocol === 'file:';
+      if (!forceStatic) {
+        try {
+          const data = await api('/api/state');
+          STATE = data.state;
+          NOTES = data.notes || [];
+          IS_STATIC = false;
+          try { localStorage.setItem('studyhub_cache', JSON.stringify({ state: STATE, notes: NOTES })); } catch {}
+        } catch {
+          IS_STATIC = true;
+        }
+      } else {
+        IS_STATIC = true;
+      }
+
+      if (IS_STATIC) {
+        const cached = localStorage.getItem('studyhub_cache');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          STATE = parsed.state || getDefaultState();
+        } else {
+          STATE = getDefaultState();
+        }
+        NOTES = buildLocalNotesIndex();
+        document.getElementById('sync-status').textContent = 'Saved on device';
+      }
+      document.documentElement.setAttribute('data-theme', STATE.settings.theme || 'dark');
+      document.getElementById('theme-btn').textContent = (STATE.settings.theme === 'light') ? 'Dark' : 'Light';
+      document.getElementById('today-date-label').textContent = new Date().toLocaleDateString(undefined, { weekday:'long', year:'numeric', month:'short', day:'numeric' });
+      document.getElementById('new-grade-date').value = SELECTED_DATE;
+      document.getElementById('ev-date').value = SELECTED_DATE;
+      document.getElementById('m-date').value = SELECTED_DATE;
+
+      // Populate connection fields
+      document.getElementById('ea-user').value = STATE.settings.easistentUsername || '';
+      document.getElementById('set-moodle-ical').value = STATE.settings.moodleIcalUrl || '';
+      document.getElementById('set-moodle-url').value = STATE.settings.moodleUrl || 'https://moodle2.vegova.si';
+      document.getElementById('set-ekm-url').value = STATE.settings.ekmUrl || 'https://ekm.vegova.si';
+      document.getElementById('set-gcal-ical').value = STATE.settings.googleCalendarIcalUrl || '';
+
+      renderAll();
+      if (NOTES.length && !ACTIVE_NOTE) openNote(NOTES[0].subject, NOTES[0].file);
+    }
+
+    async function saveState(msg) {
+      try { localStorage.setItem('studyhub_cache', JSON.stringify({ state: STATE, notes: NOTES })); } catch {}
+      if (IS_STATIC) {
+        document.getElementById('sync-status').textContent = 'Saved on device';
+        if (msg) showToast(msg);
+        renderAll();
+        return;
+      }
+      document.getElementById('sync-status').textContent = 'Saving...';
+      try {
+        await api('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(STATE, null, 2)
+        });
+        document.getElementById('sync-status').textContent = 'Saved locally';
+      } catch {
+        document.getElementById('sync-status').textContent = 'Saved on device (offline)';
+      }
+      if (msg) showToast(msg);
+      renderAll();
+    }
+
+    function switchView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn, .mobile-dock button').forEach(b => b.classList.remove('active'));
+      const navEl = document.getElementById('nav-' + id);
+      if (navEl) navEl.classList.add('active');
+      const mnavEl = document.getElementById('mnav-' + id);
+      if (mnavEl) mnavEl.classList.add('active');
+      const titles = {
+        today: 'Today Dashboard',
+        easistent: 'eAsistent Grades & Retake Plan',
+        calendar: 'Unified Study Calendar',
+        notes: 'Smart Study Notes',
+        folder: 'Notes Folder',
+        moodle: 'Moodle & Study Mail',
+        settings: 'Connections & Sync'
+      };
+      document.getElementById('page-title').textContent = titles[id] || 'Study Hub';
+    }
+
+    function getSubject(id) {
+      return (STATE.subjects || []).find(s => s.id === id);
+    }
+
+    function computeRetakePlan() {
+      const thresh = Number(STATE.settings.retakeThreshold || 2);
+      const mustVal = Number(STATE.settings.mustRetakeGrade || 1);
+      const items = [];
+      let allVals = [];
+
+      for (const s of STATE.subjects) {
+        const activeGrades = (s.grades || []);
+        activeGrades.forEach(g => {
+          allVals.push(Number(g.value));
+          if (!g.retakeDone && Number(g.value) <= thresh) {
+            items.push({
+              subject: s,
+              grade: g,
+              mustRetake: Number(g.value) <= mustVal,
+              priority: Number(g.value) <= mustVal ? 100 : 60
+            });
+          }
+        });
+      }
+      items.sort((a, b) => b.priority - a.priority || a.grade.value - b.grade.value);
+      const gpa = allVals.length ? (allVals.reduce((a, b) => a + b, 0) / allVals.length).toFixed(2) : '—';
+      return { items, gpa };
+    }
+
+    function renderAll() {
+      const { items, gpa } = computeRetakePlan();
+      const mustCount = items.filter(i => i.mustRetake).length;
+      const openMoodle = (STATE.moodleTasks || []).filter(t => t.status !== 'done').length;
+
+      document.getElementById('badge-retake').textContent = items.length;
+      document.getElementById('badge-moodle').textContent = openMoodle;
+      document.getElementById('stat-gpa').textContent = gpa;
+      document.getElementById('stat-must-retake').textContent = mustCount;
+      document.getElementById('stat-improve').textContent = items.length;
+      document.getElementById('retake-threshold').value = String(STATE.settings.retakeThreshold || 2);
+
+      // Populate subject dropdowns
+      const subjOpts = STATE.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('new-grade-subj').innerHTML = subjOpts;
+      document.getElementById('ev-subject').innerHTML = `<option value="">No subject</option>` + subjOpts;
+      document.getElementById('m-subj').innerHTML = `<option value="">General</option>` + subjOpts;
+      document.getElementById('notes-filter-subj').innerHTML = `<option value="">All Subjects</option>` +
+        Array.from(new Set([...STATE.subjects.map(s => s.name), ...NOTES.map(n => n.subject)])).map(n => `<option value="${n}">${n}</option>`).join('');
+
+      renderRetakeLists(items);
+      renderTodayWidgets();
+      renderSubjects();
+      renderCalendar();
+      renderNotesList();
+      renderMoodleAndMail();
+      renderFlashcard();
+    }
+
+    function renderRetakeLists(items) {
+      const renderItem = (it) => `
+        <div class="item-row ${it.mustRetake ? 'urgent' : 'warn'}">
+          <div>
+            <div style="font-weight:700;">
+              <span class="pill ${it.mustRetake ? 'pill-danger' : 'pill-warn'}" style="margin-right:6px;">
+                ${it.mustRetake ? 'MUST RETAKE (1)' : 'IMPROVE (' + it.grade.value + ')'}
+              </span>
+              ${it.subject.name} — ${it.grade.topic}
+            </div>
+            <div class="muted" style="margin-top:3px;">
+              ${it.grade.type} • ${it.grade.date}
+              ${it.subject.studyTopics && it.subject.studyTopics.length ? ' • Study: ' + it.subject.studyTopics[0] : ''}
+            </div>
+          </div>
+          <div class="row" style="flex-shrink:0;">
+            <button class="btn btn-sm" onclick="studySubject('${it.subject.name}')">Study Notes</button>
+            <button class="btn btn-sm btn-primary" onclick="scheduleRetakeStudy('${it.subject.id}', '${escapeJs(it.subject.name + ': ' + it.grade.topic)}')">+ Calendar</button>
+            <button class="btn btn-sm" onclick="markGradeRetaken('${it.subject.id}', '${it.grade.id}')">Done</button>
+          </div>
+        </div>
+      `;
+
+      const emptyHtml = `<div class="muted" style="padding:10px 0;">All grades are above your retake threshold. Nice work!</div>`;
+      document.getElementById('today-retakes').innerHTML = items.length ? items.slice(0, 4).map(renderItem).join('') : emptyHtml;
+      document.getElementById('easistent-study-plan').innerHTML = items.length ? items.map(renderItem).join('') : emptyHtml;
+    }
+
+    function escapeJs(s) { return String(s).replace(/'/g, "\\'"); }
+
+    function renderTodayWidgets() {
+      const upcoming = [...(STATE.calendarEvents || [])]
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+        .slice(0, 5);
+      document.getElementById('today-calendar').innerHTML = upcoming.length ? upcoming.map(e => `
+        <div class="item-row">
+          <div>
+            <div style="font-weight:600;">${e.title}</div>
+            <div class="muted">${e.date} • ${e.time}</div>
+          </div>
+          <span class="cal-pill src-${e.source}">${e.source}</span>
+        </div>
+      `).join('') : '<div class="muted">No upcoming events.</div>';
+
+      const tasks = (STATE.moodleTasks || []).slice(0, 4);
+      document.getElementById('today-moodle').innerHTML = tasks.length ? tasks.map(t => {
+        const s = getSubject(t.subjectId);
+        return `
+          <div class="item-row ${t.status === 'done' ? 'ok' : ''}">
+            <label class="row" style="cursor:pointer;">
+              <input type="checkbox" style="width:auto;" ${t.status === 'done' ? 'checked' : ''} onchange="toggleMoodleTask('${t.id}')" />
+              <div>
+                <div style="font-weight:600; ${t.status === 'done' ? 'text-decoration:line-through; color:var(--muted);' : ''}">${t.title}</div>
+                <div class="muted">${s ? s.name + ' • ' : ''}Due ${t.dueDate} ${t.dueTime || ''}</div>
+              </div>
+            </label>
+            <span class="pill ${t.status === 'done' ? 'pill-ok' : 'pill-warn'}">${t.status}</span>
+          </div>
+        `;
+      }).join('') : '<div class="muted">No Moodle tasks.</div>';
+
+      const mails = (STATE.mails || []).slice(0, 3);
+      document.getElementById('today-mail').innerHTML = mails.length ? mails.map(m => `
+        <div class="item-row">
+          <div>
+            <div style="font-weight:600;">${m.from} — ${m.subject}</div>
+            <div class="muted">${m.snippet}</div>
+          </div>
+          <span class="muted">${m.date}</span>
+        </div>
+      `).join('') : '<div class="muted">No study mail saved.</div>';
+    }
+
+    function renderSubjects() {
+      document.getElementById('subjects-list').innerHTML = STATE.subjects.map(s => {
+        const avg = s.grades.length ? (s.grades.reduce((a, g) => a + Number(g.value), 0) / s.grades.length).toFixed(2) : '—';
+        const chips = s.grades.map(g => `
+          <span class="grade-chip g-${g.value}" title="${g.topic} (${g.date})">
+            ${g.value} <span style="font-weight:400; opacity:0.85;">${g.topic}</span>
+            ${g.retakeDone ? '<span style="font-size:10px;">✓</span>' : ''}
+            <span onclick="deleteGrade('${s.id}','${g.id}')" style="cursor:pointer; margin-left:4px; opacity:0.6;">×</span>
+          </span>
+        `).join('');
+        return `
+          <div class="item-row" style="flex-direction:column; align-items:stretch;">
+            <div class="row" style="justify-content:space-between;">
+              <div>
+                <strong style="font-size:14.5px;">${s.name}</strong>
+                <span class="muted" style="margin-left:8px;">${s.teacher || ''} • Avg: <strong>${avg}</strong></span>
+              </div>
+              <button class="btn btn-sm" onclick="studySubject('${s.name}')">Open Notes</button>
+            </div>
+            <div style="margin-top:6px;">${chips || '<span class="muted">No grades yet</span>'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Calendar rendering
+    function renderCalendar() {
+      const grid = document.getElementById('cal-grid');
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('cal-month-title').textContent = `${monthNames[CAL_MONTH]} ${CAL_YEAR}`;
+
+      const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      let html = days.map(d => `<div class="cal-head">${d}</div>`).join('');
+
+      const first = new Date(CAL_YEAR, CAL_MONTH, 1);
+      const startOffset = (first.getDay() + 6) % 7; // Monday = 0
+      const startDate = new Date(CAL_YEAR, CAL_MONTH, 1 - startOffset);
+      const todayStr = formatDate(new Date());
+
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(startDate);
+        d.setDate(startDate.getDate() + i);
+        const dStr = formatDate(d);
+        const isOther = d.getMonth() !== CAL_MONTH;
+        const evs = (STATE.calendarEvents || []).filter(e => e.date === dStr);
+        const pills = evs.slice(0, 3).map(e => `<div class="cal-pill src-${e.source}">${e.title}</div>`).join('');
+        html += `
+          <div class="cal-cell ${isOther ? 'other-month' : ''} ${dStr === todayStr ? 'today' : ''} ${dStr === SELECTED_DATE ? 'selected' : ''}" onclick="selectDate('${dStr}')">
+            <div class="cal-day-num">${d.getDate()}</div>
+            ${pills}
+            ${evs.length > 3 ? `<div class="muted" style="font-size:10px;">+${evs.length - 3} more</div>` : ''}
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+
+      document.getElementById('cal-selected-title').textContent = `Agenda — ${SELECTED_DATE}`;
+      document.getElementById('ev-date').value = SELECTED_DATE;
+      const dayEvents = (STATE.calendarEvents || []).filter(e => e.date === SELECTED_DATE);
+      document.getElementById('cal-day-events').innerHTML = dayEvents.length ? dayEvents.map(e => `
+        <div class="item-row">
+          <div>
+            <div style="font-weight:600;">${e.title}</div>
+            <div class="muted">${e.time} • ${e.source}${e.notes ? ' • ' + e.notes : ''}</div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="deleteEvent('${e.id}')">×</button>
+        </div>
+      `).join('') : '<div class="muted">No events on this day. Add a study block below!</div>';
+    }
+
+    function selectDate(dStr) { SELECTED_DATE = dStr; renderCalendar(); }
+    function shiftMonth(delta) {
+      CAL_MONTH += delta;
+      if (CAL_MONTH < 0) { CAL_MONTH = 11; CAL_YEAR--; }
+      if (CAL_MONTH > 11) { CAL_MONTH = 0; CAL_YEAR++; }
+      renderCalendar();
+    }
+    function jumpToday() {
+      const now = new Date();
+      CAL_YEAR = now.getFullYear();
+      CAL_MONTH = now.getMonth();
+      SELECTED_DATE = formatDate(now);
+      renderCalendar();
+    }
+
+    function addCalendarEvent() {
+      const title = document.getElementById('ev-title').value.trim();
+      const date = document.getElementById('ev-date').value;
+      if (!title || !date) return showToast('Enter title and date');
+      STATE.calendarEvents.push({
+        id: 'ev_' + Date.now(),
+        title,
+        date,
+        time: document.getElementById('ev-time').value.trim() || 'All day',
+        source: document.getElementById('ev-source').value,
+        subjectId: document.getElementById('ev-subject').value,
+        notes: document.getElementById('ev-notes').value.trim()
+      });
+      document.getElementById('ev-title').value = '';
+      document.getElementById('ev-notes').value = '';
+      saveState('Added to Calendar!');
+    }
+
+    function deleteEvent(id) {
+      STATE.calendarEvents = STATE.calendarEvents.filter(e => e.id !== id);
+      saveState('Event removed');
+    }
+
+    function scheduleRetakeStudy(subjId, label) {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dStr = formatDate(tomorrow);
+      STATE.calendarEvents.push({
+        id: 'study_' + Date.now(),
+        title: 'Study for Retake: ' + label,
+        date: dStr,
+        time: '16:00',
+        source: 'study',
+        subjectId: subjId,
+        notes: 'Auto-scheduled from eAsistent Retake Radar'
+      });
+      SELECTED_DATE = dStr;
+      saveState('Study block added to Calendar for ' + dStr);
+    }
+
+    // Grades actions
+    function updateThreshold(val) {
+      STATE.settings.retakeThreshold = Number(val);
+      saveState('Updated retake threshold');
+    }
+    function addSubjectPrompt() {
+      const name = prompt('Subject name (e.g. Kemija, Zgodovina):');
+      if (!name) return;
+      STATE.subjects.push({ id: 's_' + Date.now(), name: name.trim(), color: '#6366f1', teacher: '', grades: [], studyTopics: [] });
+      saveState('Added subject ' + name);
+    }
+    function addGrade() {
+      const subjId = document.getElementById('new-grade-subj').value;
+      const subj = getSubject(subjId);
+      if (!subj) return;
+      subj.grades.push({
+        id: 'g_' + Date.now(),
+        value: Number(document.getElementById('new-grade-val').value),
+        topic: document.getElementById('new-grade-topic').value.trim() || 'Ocenjevanje',
+        date: document.getElementById('new-grade-date').value || SELECTED_DATE,
+        type: document.getElementById('new-grade-type').value.trim() || 'Pisno',
+        retakeDone: false
+      });
+      document.getElementById('new-grade-topic').value = '';
+      saveState('Grade saved');
+    }
+    function deleteGrade(subjId, gradeId) {
+      const s = getSubject(subjId);
+      if (!s) return;
+      s.grades = s.grades.filter(g => g.id !== gradeId);
+      saveState('Grade removed');
+    }
+    function markGradeRetaken(subjId, gradeId) {
+      const s = getSubject(subjId);
+      if (!s) return;
+      const g = s.grades.find(x => x.id === gradeId);
+      if (g) g.retakeDone = true;
+      saveState('Marked as retaken!');
+    }
+
+    function importPastedGrades() {
+      const raw = document.getElementById('easistent-paste').value.trim();
+      if (!raw) return showToast('Paste grades first');
+      let count = 0;
+      raw.split(/\r?\n/).forEach(line => {
+        const clean = line.trim();
+        if (!clean) return;
+        const m = clean.match(/^([A-Za-zČčŠšŽž\s]+?)[\s:–-]+(.+)$/);
+        if (!m) return;
+        const subjName = m[1].trim();
+        const rest = m[2];
+        let subj = STATE.subjects.find(s => s.name.toLowerCase() === subjName.toLowerCase());
+        if (!subj) {
+          subj = { id: 's_' + Date.now() + '_' + count, name: subjName, color: '#6366f1', teacher: '', grades: [], studyTopics: [] };
+          STATE.subjects.push(subj);
+        }
+        const matches = [...rest.matchAll(/([1-5])(?:\s*\(([^)]+)\))?/g)];
+        matches.forEach(gm => {
+          subj.grades.push({
+            id: 'imp_' + Date.now() + '_' + count,
+            value: Number(gm[1]),
+            topic: gm[2] ? gm[2].trim() : 'eAsistent ocena',
+            date: formatDate(new Date()),
+            type: 'eAsistent',
+            retakeDone: false
+          });
+          count++;
+        });
+      });
+      document.getElementById('easistent-paste').value = '';
+      saveState(`Imported ${count} grade(s)!`);
+    }
+
+    // Notes
+    function renderNotesList() {
+      const filter = document.getElementById('notes-filter-subj').value;
+      const filtered = filter ? NOTES.filter(n => n.subject.toLowerCase() === filter.toLowerCase()) : NOTES;
+      document.getElementById('notes-list').innerHTML = filtered.length ? filtered.map((n, idx) => {
+        const isAct = ACTIVE_NOTE && ACTIVE_NOTE.subject === n.subject && ACTIVE_NOTE.file === n.file;
+        const num = String(idx + 1).padStart(2, '0');
+        return `
+          <div class="note-item ${isAct ? 'active' : ''}" onclick="openNote('${escapeJs(n.subject)}','${escapeJs(n.file)}')">
+            <div class="note-num"><span>${num}</span><span>${n.subject || 'notes'}</span></div>
+            <div style="font-weight:600;">${n.title}</div>
+            <div class="muted" style="font-size:11px; margin-top:2px;">${n.updated}</div>
+          </div>
+        `;
+      }).join('') : '<div class="muted">No notes yet. Click + New!</div>';
+    }
+
+    async function openNote(subject, file) {
+      let raw = '';
+      if (IS_STATIC) {
+        const fs = getLocalFs();
+        const key = subject ? `${subject}/${file}` : file;
+        raw = (fs.files[key] && fs.files[key].content) ? fs.files[key].content : '';
+      } else {
+        const res = await api(`/api/note?subject=${encodeURIComponent(subject)}&file=${encodeURIComponent(file)}`);
+        if (!res.ok) return showToast('Could not open note');
+        raw = res.content || '';
+      }
+      ACTIVE_NOTE = { subject, file };
+      const cleanTitle = file.replace(/\.(md|html)$/i, '').replace(/_/g, ' ');
+      document.getElementById('active-note-title').textContent = cleanTitle;
+      document.getElementById('active-note-meta').textContent = subject ? `notes / ${subject} / ${file}` : `notes / ${file}`;
+      document.getElementById('doc-title-input').value = cleanTitle;
+
+      const canvas = document.getElementById('doc-canvas');
+      if (raw.trim().startsWith('<')) {
+        canvas.innerHTML = raw;
+      } else {
+        canvas.innerHTML = markdownToHtml(raw);
+      }
+      updateDocStats();
+      renderNotesList();
+    }
+
+    function markdownToHtml(md) {
+      return (md || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/^### (.*)$/gm, '<h3>$1</h3>')
+        .replace(/^## (.*)$/gm, '<h2>$1</h2>')
+        .replace(/^# (.*)$/gm, '<h1>$1</h1>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/^- (.*)$/gm, '<li>$1</li>')
+        .replace(/\n/g, '<br/>');
+    }
+
+    function studySubject(subjName) {
+      switchView('notes');
+      const found = NOTES.find(n => n.subject.toLowerCase() === subjName.toLowerCase());
+      if (found) openNote(found.subject, found.file);
+      else newNotePrompt(subjName);
+    }
+
+    async function persistNote(subject, file, content) {
+      if (IS_STATIC) {
+        const fs = getLocalFs();
+        const key = subject ? `${subject}/${file}` : file;
+        fs.files[key] = { content, updated: formatDate(new Date()) };
+        if (subject && !fs.folders.includes(subject)) fs.folders.push(subject);
+        setLocalFs(fs);
+        NOTES = buildLocalNotesIndex();
+        return { ok: true, subject, file, notes: NOTES };
+      }
+      return await api('/api/note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subject, file, content })
+      });
+    }
+
+    async function newNotePrompt(defaultSubj = '') {
+      const title = prompt('Document title (saves in notes folder):');
+      if (!title) return;
+      const subj = defaultSubj || '';
+      const file = title.trim().replace(/\s+/g, '_') + '.html';
+      const content = `<p>Start writing your notes for <strong>${title.trim()}</strong>...</p>`;
+      const res = await persistNote(subj.trim(), file, content);
+      if (res.ok) {
+        NOTES = res.notes;
+        openNote(res.subject, res.file);
+        showToast('Saved in notes folder: ' + res.file);
+      }
+    }
+
+    async function saveActiveNote() {
+      const canvas = document.getElementById('doc-canvas');
+      const titleInput = document.getElementById('doc-title-input').value.trim();
+      if (!ACTIVE_NOTE) {
+        const file = (titleInput || 'Untitled_Note').replace(/\s+/g, '_') + '.html';
+        ACTIVE_NOTE = { subject: '', file };
+      }
+      const content = canvas.innerHTML;
+      const res = await persistNote(ACTIVE_NOTE.subject || '', ACTIVE_NOTE.file, content);
+      if (res.ok) {
+        NOTES = res.notes;
+        const cleanTitle = res.file.replace(/\.(md|html)$/i, '').replace(/_/g, ' ');
+        document.getElementById('active-note-title').textContent = cleanTitle;
+        document.getElementById('active-note-meta').textContent = res.subject ? `notes / ${res.subject} / ${res.file}` : `notes / ${res.file}`;
+        document.getElementById('doc-save-hint').textContent = 'Saved ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+        renderNotesList();
+        showToast('Saved in notes folder: ' + res.file);
+      }
+    }
+
+    function docCmd(cmd, val = null) {
+      document.getElementById('doc-canvas').focus();
+      document.execCommand(cmd, false, val);
+      onDocInput();
+    }
+    function insertHighlight() {
+      document.getElementById('doc-canvas').focus();
+      const sel = window.getSelection();
+      if (sel && sel.toString()) {
+        document.execCommand('insertHTML', false, `<mark>${sel.toString()}</mark>`);
+      } else {
+        document.execCommand('insertHTML', false, `<mark>highlighted key term</mark>&nbsp;`);
+      }
+      onDocInput();
+    }
+    function insertChecklist() {
+      docCmd('insertHTML', `<div style="display:flex;align-items:center;gap:8px;margin:4px 0;"><input type="checkbox" style="width:auto;" /><span>Study task item</span></div>`);
+    }
+    function insertCallout() {
+      docCmd('insertHTML', `<div class="study-callout"><strong>Key Concept:</strong> Write an important formula, definition, or exam tip here.</div><p><br></p>`);
+    }
+    function insertTable() {
+      docCmd('insertHTML', `<table><thead><tr><th>Concept</th><th>Formula / Rule</th><th>Example</th></tr></thead><tbody><tr><td>...</td><td>...</td><td>...</td></tr><tr><td>...</td><td>...</td><td>...</td></tr></tbody></table><p><br></p>`);
+    }
+    function insertCodeBlock() {
+      docCmd('insertHTML', `<pre><code>// Code or formula block\n</code></pre><p><br></p>`);
+    }
+    function insertQABlock() {
+      docCmd('insertHTML', `<div class="qa-block">Q: Write your flashcard question here<br>A: Write the answer here</div><p><br></p>`);
+    }
+    function insertImageFile(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        docCmd('insertHTML', `<img src="${reader.result}" alt="${f.name}" /><p><br></p>`);
+      };
+      reader.readAsDataURL(f);
+      input.value = '';
+    }
+    function toggleFocusMode() {
+      const el = document.getElementById('notes-layout');
+      el.classList.toggle('focus-mode');
+      document.getElementById('focus-mode-btn').textContent = el.classList.contains('focus-mode') ? 'Show Sidebar' : 'Focus View';
+    }
+    function onDocInput() {
+      updateDocStats();
+      document.getElementById('doc-save-hint').textContent = 'Unsaved changes • Ctrl+S to save';
+    }
+    function updateDocStats() {
+      const txt = (document.getElementById('doc-canvas').innerText || '').trim();
+      const words = txt ? txt.split(/\s+/).length : 0;
+      const mins = Math.max(1, Math.ceil(words / 200));
+      document.getElementById('doc-wordcount').textContent = `${words} word${words === 1 ? '' : 's'} • ${words ? mins : 0} min read`;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && document.getElementById('view-notes').classList.contains('active')) {
+        e.preventDefault();
+        saveActiveNote();
+      }
+    });
+
+    function extractFlashcardsFromNote() {
+      const txt = document.getElementById('doc-canvas').innerText || '';
+      const subj = STATE.subjects.find(s => ACTIVE_NOTE && s.name.toLowerCase() === ACTIVE_NOTE.subject.toLowerCase());
+      const matches = [...txt.matchAll(/^Q:\s*(.+)\r?\nA:\s*(.+)$/gm)];
+      if (!matches.length) return showToast('No Q: / A: blocks found — click Q&A in the toolbar to add one!');
+      let added = 0;
+      matches.forEach(m => {
+        const q = m[1].trim(), a = m[2].trim();
+        if (!STATE.flashcards.some(c => c.q === q)) {
+          STATE.flashcards.push({ id: 'fc_' + Date.now() + '_' + added, subjectId: subj ? subj.id : '', q, a, mastered: false });
+          added++;
+        }
+      });
+      saveState(`Added ${added} flashcard(s) to your study deck!`);
+    }
+
+    // Flashcards
+    function renderFlashcard() {
+      const cards = (STATE.flashcards || []).filter(c => !c.mastered);
+      const list = cards.length ? cards : (STATE.flashcards || []);
+      if (!list.length) {
+        document.getElementById('fc-text').textContent = 'No flashcards yet. Add Q: / A: lines in Smart Notes!';
+        document.getElementById('fc-counter').textContent = '0 / 0';
+        return;
+      }
+      if (FC_INDEX >= list.length) FC_INDEX = 0;
+      if (FC_INDEX < 0) FC_INDEX = list.length - 1;
+      const c = list[FC_INDEX];
+      const s = getSubject(c.subjectId);
+      document.getElementById('fc-counter').textContent = `${FC_INDEX + 1} / ${list.length}`;
+      document.getElementById('fc-side').textContent = FC_FLIPPED ? 'ANSWER (click to flip back)' : 'QUESTION (click to flip)';
+      document.getElementById('fc-text').textContent = FC_FLIPPED ? c.a : c.q;
+      document.getElementById('fc-subj').textContent = s ? s.name : 'General';
+    }
+    function flipCard() { FC_FLIPPED = !FC_FLIPPED; renderFlashcard(); }
+    function nextCard(step) { FC_INDEX += step; FC_FLIPPED = false; renderFlashcard(); }
+    function markCardMastered() {
+      const cards = (STATE.flashcards || []).filter(c => !c.mastered);
+      if (!cards.length) return;
+      cards[FC_INDEX % cards.length].mastered = true;
+      FC_FLIPPED = false;
+      saveState('Card marked mastered!');
+    }
+
+    // Moodle & Mail
+    function renderMoodleAndMail() {
+      document.getElementById('moodle-list').innerHTML = (STATE.moodleTasks || []).map(t => {
+        const s = getSubject(t.subjectId);
+        return `
+          <div class="item-row ${t.status === 'done' ? 'ok' : ''}">
+            <label class="row" style="cursor:pointer;">
+              <input type="checkbox" style="width:auto;" ${t.status === 'done' ? 'checked' : ''} onchange="toggleMoodleTask('${t.id}')" />
+              <div>
+                <div style="font-weight:600; ${t.status === 'done' ? 'text-decoration:line-through; color:var(--muted);' : ''}">${t.title}</div>
+                <div class="muted">${s ? s.name + ' • ' : ''}Due ${t.dueDate} ${t.dueTime || ''}</div>
+              </div>
+            </label>
+            <button class="btn btn-sm btn-danger" onclick="deleteMoodleTask('${t.id}')">×</button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('mail-list').innerHTML = (STATE.mails || []).map(m => `
+        <div class="item-row">
+          <div>
+            <div style="font-weight:600;">${m.from} — ${m.subject}</div>
+            <div class="muted">${m.snippet}</div>
+          </div>
+          <button class="btn btn-sm" onclick="scheduleRetakeStudy('${m.subjectId || ''}', '${escapeJs(m.subject)}')">+ Cal</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleMoodleTask(id) {
+      const t = STATE.moodleTasks.find(x => x.id === id);
+      if (t) t.status = (t.status === 'done') ? 'todo' : 'done';
+      saveState();
+    }
+    function addMoodleTask() {
+      const title = document.getElementById('m-title').value.trim();
+      const dueDate = document.getElementById('m-date').value;
+      if (!title) return showToast('Enter assignment title');
+      STATE.moodleTasks.push({ id: 'm_' + Date.now(), subjectId: document.getElementById('m-subj').value, title, dueDate, dueTime: '23:59', status: 'todo', source: 'Moodle' });
+      STATE.calendarEvents.push({ id: 'mc_' + Date.now(), title: 'Moodle: ' + title, date: dueDate, time: '23:59', source: 'moodle', subjectId: document.getElementById('m-subj').value, notes: '' });
+      document.getElementById('m-title').value = '';
+      saveState('Added Moodle task & Calendar deadline!');
+    }
+    function deleteMoodleTask(id) {
+      STATE.moodleTasks = STATE.moodleTasks.filter(x => x.id !== id);
+      saveState('Removed task');
+    }
+    function addMailItem() {
+      const from = document.getElementById('mail-from').value.trim();
+      const subject = document.getElementById('mail-subj').value.trim();
+      if (!from || !subject) return showToast('Enter sender and subject');
+      STATE.mails.unshift({ id: 'e_' + Date.now(), from, subject, date: formatDate(new Date()), snippet: document.getElementById('mail-snip').value.trim(), unread: true, subjectId: '' });
+      document.getElementById('mail-from').value = '';
+      document.getElementById('mail-subj').value = '';
+      document.getElementById('mail-snip').value = '';
+      saveState('Saved to Study Mail');
+    }
+
+    // Live Syncs
+    async function syncEasistent() {
+      const username = document.getElementById('ea-user').value.trim();
+      const password = document.getElementById('ea-pass').value;
+      const msgEl = document.getElementById('ea-sync-msg');
+      msgEl.textContent = 'Connecting to eAsistent...';
+      try {
+        const res = await api('/api/sync/easistent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        if (!res.ok) {
+          msgEl.textContent = res.error || 'Could not sync automatically. Use Quick Paste Import on the eAsistent tab.';
+          return;
+        }
+        STATE.settings.easistentUsername = username;
+        STATE.settings.easistentLastSync = formatDate(new Date());
+        // Merge grades from /m/grades (supports items[], semesters[].grades[], grades[], detail.*)
+        const classes = (res.grades && res.grades.items) ? res.grades.items : (Array.isArray(res.grades) ? res.grades : []);
+        let added = 0;
+        let syncedSubjects = 0;
+        const collectGrades = (obj) => {
+          const out = [];
+          if (!obj) return out;
+          if (Array.isArray(obj.grades)) out.push(...obj.grades);
+          if (Array.isArray(obj.semesters)) {
+            obj.semesters.forEach(sem => {
+              if (Array.isArray(sem.grades)) out.push(...sem.grades);
+              if (Array.isArray(sem.items)) out.push(...sem.items);
+            });
+          }
+          if (obj.detail) out.push(...collectGrades(obj.detail));
+          return out;
+        };
+        classes.forEach(cls => {
+          const name = cls.name || cls.short_name || cls.subject;
+          if (!name) return;
+          syncedSubjects++;
+          let subj = STATE.subjects.find(s => s.name.toLowerCase() === name.toLowerCase());
+          if (!subj) {
+            subj = { id: 'ea_' + (cls.id || syncedSubjects), name, color: '#ffffff', teacher: '', grades: [], studyTopics: [] };
+            STATE.subjects.push(subj);
+          }
+          collectGrades(cls).forEach((g, idx) => {
+            const rawVal = String(g.value || g.grade || '').trim();
+            const mVal = rawVal.match(/[1-5]/);
+            const val = mVal ? parseInt(mVal[0], 10) : NaN;
+            const gid = 'eag_' + (g.id || `${cls.id || name}_${g.date || idx}_${rawVal}`);
+            if (val >= 1 && val <= 5 && !subj.grades.some(x => x.id === gid)) {
+              subj.grades.push({
+                id: gid,
+                value: val,
+                topic: g.comment || g.type_name || g.subject_name || 'Ocena',
+                date: g.date || formatDate(new Date()),
+                type: g.type_name || 'eAsistent',
+                retakeDone: false
+              });
+              added++;
+            }
+          });
+        });
+        const evals = (res.evaluations && res.evaluations.items) ? res.evaluations.items : [];
+        evals.forEach(ev => {
+          const eid = 'eaev_' + (ev.id || (ev.date + ev.subject));
+          if (!STATE.calendarEvents.some(x => x.id === eid)) {
+            STATE.calendarEvents.push({ id: eid, title: `Ocenjevanje: ${ev.subject || ''} ${ev.course || ''}`.trim(), date: ev.date, time: '08:00', source: 'easistent', subjectId: '', notes: ev.type || '' });
+          }
+        });
+        msgEl.textContent = `Synced eAsistent! Loaded ${syncedSubjects} subject(s), added ${added} new grade(s) and ${evals.length} upcoming exam(s).`;
+        saveState('eAsistent synced!');
+      } catch (e) {
+        msgEl.textContent = 'Sync error: ' + e.message;
+      }
+    }
+
+    async function syncIcal(source) {
+      const inputId = source === 'moodle' ? 'set-moodle-ical' : 'set-gcal-ical';
+      const url = document.getElementById(inputId).value.trim();
+      if (!url) return showToast('Paste an iCal (.ics) URL first');
+      if (source === 'moodle') STATE.settings.moodleIcalUrl = url;
+      else STATE.settings.googleCalendarIcalUrl = url;
+
+      showToast('Syncing iCal feed...');
+      const res = await api('/api/sync/ical', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, source })
+      });
+      if (!res.ok) return showToast(res.error || 'iCal sync failed');
+      let added = 0;
+      (res.events || []).forEach(ev => {
+        if (!STATE.calendarEvents.some(x => x.id === ev.id)) {
+          STATE.calendarEvents.push(ev);
+          added++;
+          if (source === 'moodle') {
+            STATE.moodleTasks.push({ id: 'mt_' + ev.id, subjectId: '', title: ev.title, dueDate: ev.date, dueTime: ev.time, status: 'todo', source: 'Moodle' });
+          }
+        }
+      });
+      saveState(`Synced ${added} new ${source} event(s)!`);
+    }
+
+    async function syncEkm() {
+      const url = document.getElementById('set-ekm-url').value.trim() || 'https://ekm.vegova.si';
+      const username = document.getElementById('ekm-user').value.trim();
+      const password = document.getElementById('ekm-pass').value;
+      const msgEl = document.getElementById('ekm-sync-msg');
+      if (!username || !password) return showToast('Enter eKM username and password');
+      msgEl.textContent = 'Connecting to ' + url + '...';
+      STATE.settings.ekmUrl = url;
+      try {
+        const res = await api('/api/sync/ekm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, username, password })
+        });
+        if (!res.ok) {
+          msgEl.textContent = res.error || 'eKM login failed.';
+          return;
+        }
+        let addedCourses = 0;
+        (res.courses || []).forEach(c => {
+          if (!STATE.subjects.some(s => s.name.toLowerCase() === c.name.toLowerCase())) {
+            STATE.subjects.push({ id: c.id, name: c.name, color: '#ffffff', teacher: '', grades: [], studyTopics: [] });
+            addedCourses++;
+          }
+        });
+        let addedEvents = 0;
+        (res.events || []).forEach(ev => {
+          if (!STATE.calendarEvents.some(x => x.id === ev.id)) {
+            STATE.calendarEvents.push(ev);
+            addedEvents++;
+          }
+        });
+        STATE.settings.ekmLastSync = formatDate(new Date());
+        msgEl.textContent = `Connected! Found ${(res.courses || []).length} eKM course(s) (${addedCourses} new) and ${addedEvents} new event(s).`;
+        saveState('eKM synced!');
+      } catch (e) {
+        msgEl.textContent = 'eKM sync error: ' + e.message;
+      }
+    }
+
+    async function syncMoodleLogin() {
+      const url = document.getElementById('set-moodle-url').value.trim() || 'https://moodle2.vegova.si';
+      const username = document.getElementById('moodle-user').value.trim();
+      const password = document.getElementById('moodle-pass').value;
+      const msgEl = document.getElementById('moodle-sync-msg');
+      if (!username || !password) return showToast('Enter Moodle username and password');
+      msgEl.textContent = 'Connecting to ' + url + '...';
+      STATE.settings.moodleUrl = url;
+      try {
+        const res = await api('/api/sync/moodle-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, username, password })
+        });
+        if (!res.ok) {
+          msgEl.textContent = res.error || 'Moodle login failed.';
+          return;
+        }
+        let addedCourses = 0;
+        (res.courses || []).forEach(c => {
+          if (!STATE.subjects.some(s => s.name.toLowerCase() === c.name.toLowerCase())) {
+            STATE.subjects.push({ id: c.id, name: c.name, color: '#6366f1', teacher: '', grades: [], studyTopics: [] });
+            addedCourses++;
+          }
+        });
+        let addedTasks = 0;
+        (res.tasks || []).forEach(t => {
+          const matchedSubj = STATE.subjects.find(s => t.courseName && s.name.toLowerCase() === t.courseName.toLowerCase());
+          const subjId = matchedSubj ? matchedSubj.id : '';
+          if (!STATE.moodleTasks.some(x => x.id === t.id)) {
+            STATE.moodleTasks.push({ id: t.id, subjectId: subjId, title: t.title, dueDate: t.dueDate, dueTime: t.dueTime, status: 'todo', source: 'Moodle' });
+            STATE.calendarEvents.push({ id: 'mc_' + t.id, title: 'Moodle: ' + t.title, date: t.dueDate, time: t.dueTime, source: 'moodle', subjectId: subjId, notes: t.courseName || '' });
+            addedTasks++;
+          }
+        });
+        STATE.settings.moodleLastSync = formatDate(new Date());
+        msgEl.textContent = `Connected! Synced ${addedCourses} new course(s) and ${addedTasks} upcoming deadline(s).`;
+        saveState('Moodle synced!');
+      } catch (e) {
+        msgEl.textContent = 'Moodle sync error: ' + e.message;
+      }
+    }
+
+    async function syncMoodleApi() {
+      const url = document.getElementById('set-moodle-url').value.trim();
+      const token = document.getElementById('set-moodle-token').value.trim();
+      if (!url || !token) return showToast('Enter Moodle URL and token');
+      STATE.settings.moodleUrl = url;
+      STATE.settings.moodleToken = token;
+      const res = await api('/api/sync/moodle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, token })
+      });
+      if (!res.ok) return showToast(res.error || 'Moodle API sync failed');
+      let added = 0;
+      (res.tasks || []).forEach(t => {
+        if (!STATE.moodleTasks.some(x => x.id === t.id)) {
+          STATE.moodleTasks.push(t);
+          STATE.calendarEvents.push({ id: 'mc_' + t.id, title: 'Moodle: ' + t.title, date: t.dueDate, time: t.dueTime, source: 'moodle', subjectId: '', notes: '' });
+          added++;
+        }
+      });
+      saveState(`Synced ${added} Moodle deadline(s)!`);
+    }
+
+    // Glossy Notes Folder Explorer
+    let EXP_PATH = '';
+    let EXP_SELECTED = '';
+
+    async function openNotesFolderView(relPath = '') {
+      switchView('folder');
+      await loadFolder(relPath);
+    }
+
+    async function loadFolder(relPath = '') {
+      EXP_PATH = relPath || '';
+      let items = [];
+      if (IS_STATIC) {
+        const fs = getLocalFs();
+        const prefix = EXP_PATH ? EXP_PATH + '/' : '';
+        const seenDirs = new Set();
+        (fs.folders || []).forEach(f => {
+          if (f.startsWith(prefix) && f !== EXP_PATH) {
+            const rest = f.slice(prefix.length).split('/')[0];
+            if (rest && !seenDirs.has(rest)) {
+              seenDirs.add(rest);
+              items.push({ name: rest, relPath: prefix + rest, isDir: true, modified: formatDate(new Date()), type: 'File folder', size: '' });
+            }
+          }
+        });
+        Object.keys(fs.files || {}).forEach(k => {
+          if (k.startsWith(prefix)) {
+            const rest = k.slice(prefix.length);
+            if (!rest.includes('/')) {
+              const meta = fs.files[k];
+              items.push({ name: rest, relPath: k, isDir: false, modified: meta.updated || formatDate(new Date()), type: 'HTML Note', size: ((meta.content || '').length / 1024).toFixed(1) + ' KB' });
+            }
+          }
+        });
+      } else {
+        const res = await api('/api/fs?path=' + encodeURIComponent(EXP_PATH));
+        if (!res.ok) return showToast(res.error || 'Could not load folder');
+        items = res.items || [];
+      }
+
+      const parts = EXP_PATH ? EXP_PATH.split('/').filter(Boolean) : [];
+      let crumbsHtml = `<span class="exp-crumb ${parts.length === 0 ? 'current' : ''}" onclick="loadFolder('')">study-hub &rsaquo; notes</span>`;
+      let acc = '';
+      parts.forEach((p, idx) => {
+        acc = acc ? `${acc}/${p}` : p;
+        const isLast = idx === parts.length - 1;
+        crumbsHtml += `<span>&rsaquo;</span><span class="exp-crumb ${isLast ? 'current' : ''}" onclick="loadFolder('${escapeJs(acc)}')">${p}</span>`;
+      });
+      document.getElementById('exp-crumbs').innerHTML = crumbsHtml;
+
+      const folderSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`;
+      const fileSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+
+      document.getElementById('exp-tbody').innerHTML = items.length ? items.map(it => `
+        <tr class="exp-row ${EXP_SELECTED === it.relPath ? 'selected' : ''}"
+            onclick="selectExpRow('${escapeJs(it.relPath)}')"
+            ondblclick="activateExpItem('${escapeJs(it.relPath)}', ${it.isDir}, '${escapeJs(it.name)}')">
+          <td><div class="exp-name-cell"><span class="exp-folder-ico">${it.isDir ? folderSvg : fileSvg}</span><span>${it.name}</span></div></td>
+          <td class="muted">${it.modified}</td>
+          <td class="muted">${it.type}</td>
+          <td>${it.size}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="4" class="muted" style="text-align:center; padding:26px;">This folder is empty. Click <strong>+ New Folder</strong> or <strong>+ New Note</strong> above.</td></tr>`;
+    }
+
+    function selectExpRow(relPath) {
+      EXP_SELECTED = relPath;
+      loadFolder(EXP_PATH);
+    }
+
+    async function activateExpItem(relPath, isDir, name) {
+      if (isDir) {
+        await loadFolder(relPath);
+      } else if (name.toLowerCase().endsWith('.md') || name.toLowerCase().endsWith('.html')) {
+        const parts = relPath.split('/');
+        const file = parts.pop();
+        const subj = parts.join('/');
+        switchView('notes');
+        openNote(subj, file);
+      } else {
+        await api('/api/fs/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: relPath }) });
+      }
+    }
+
+    function folderUp() {
+      if (!EXP_PATH) return;
+      const parts = EXP_PATH.split('/').filter(Boolean);
+      parts.pop();
+      loadFolder(parts.join('/'));
+    }
+
+    async function createFolderPrompt() {
+      const name = prompt('New folder name (e.g. Spletne aplikacije):');
+      if (!name) return;
+      if (IS_STATIC) {
+        const fs = getLocalFs();
+        const full = EXP_PATH ? `${EXP_PATH}/${name.trim()}` : name.trim();
+        if (!fs.folders.includes(full)) fs.folders.push(full);
+        setLocalFs(fs);
+      } else {
+        await api('/api/fs/mkdir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: EXP_PATH, name: name.trim() }) });
+      }
+      loadFolder(EXP_PATH);
+      showToast('Created folder ' + name.trim());
+    }
+
+    async function newNoteInCurrentFolder() {
+      await newNotePrompt(EXP_PATH || '');
+      if (document.getElementById('view-folder').classList.contains('active')) loadFolder(EXP_PATH);
+    }
+
+    async function openRawFolder() {
+      await api('/api/open-folder', { method: 'POST' });
+      showToast('Opened notes folder in Windows Explorer');
+    }
+
+    function toggleTheme() {
+      STATE.settings.theme = (STATE.settings.theme === 'light') ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', STATE.settings.theme);
+      document.getElementById('theme-btn').textContent = (STATE.settings.theme === 'light') ? 'Dark' : 'Light';
+      saveState();
+    }
+
+    // Pomodoro
+    function togglePomo() {
+      if (POMO_TIMER) {
+        clearInterval(POMO_TIMER);
+        POMO_TIMER = null;
+        document.getElementById('pomo-btn').textContent = 'Focus';
+      } else {
+        document.getElementById('pomo-btn').textContent = 'Pause';
+        POMO_TIMER = setInterval(() => {
+          if (POMO_SEC > 0) POMO_SEC--;
+          const m = String(Math.floor(POMO_SEC / 60)).padStart(2, '0');
+          const s = String(POMO_SEC % 60).padStart(2, '0');
+          document.getElementById('pomo-time').textContent = `${m}:${s}`;
+          if (POMO_SEC === 0) {
+            clearInterval(POMO_TIMER);
+            POMO_TIMER = null;
+            showToast('Focus session complete! Take a 5-min break.');
+          }
+        }, 1000);
+      }
+    }
+    function resetPomo() {
+      clearInterval(POMO_TIMER);
+      POMO_TIMER = null;
+      POMO_SEC = 25 * 60;
+      document.getElementById('pomo-time').textContent = '25:00';
+      document.getElementById('pomo-btn').textContent = 'Focus';
+    }
+
+    function exportBackupJson() {
+      const bundle = { state: STATE, localFs: getLocalFs(), exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'studyhub-backup.json';
+      a.click();
+      showToast('Exported studyhub-backup.json');
+    }
+
+    function importBackupJson(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          STATE = parsed.state || parsed;
+          if (parsed.localFs) { setLocalFs(parsed.localFs); NOTES = buildLocalNotesIndex(); }
+          saveState('Imported your Study Hub backup!');
+        } catch {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(f);
+      input.value = '';
+    }
+
+    function copyIphoneUrl() {
+      const el = document.getElementById('iphone-url');
+      if (el) { navigator.clipboard?.writeText(el.value); showToast('Copied ' + el.value); }
+    }
+
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    loadApp();
+  </script>
+</body>
+</html>
